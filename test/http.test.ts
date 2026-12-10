@@ -93,7 +93,7 @@ describe("handleRequest", () => {
     const res = await handleRequest(mcpPost(initialize), env);
     expect(res.status).toBe(401);
     expect(res.headers.get("www-authenticate")).toBe(
-      'Bearer resource_metadata="https://mcp.runa.omni.dev/.well-known/oauth-protected-resource", scope="openid profile email organization"',
+      'Bearer resource_metadata="https://mcp.runa.omni.dev/.well-known/oauth-protected-resource", scope="openid profile email organization offline_access"',
     );
     const body = await readJson(res);
     expect(body.jsonrpc).toBe("2.0");
@@ -156,7 +156,13 @@ describe("protected resource metadata", () => {
       expect(await res.json()).toEqual({
         resource: "https://mcp.runa.omni.dev",
         authorization_servers: ["https://identity.omni.dev"],
-        scopes_supported: ["openid", "profile", "email", "organization"],
+        scopes_supported: [
+          "openid",
+          "profile",
+          "email",
+          "organization",
+          "offline_access",
+        ],
         bearer_methods_supported: ["header"],
         resource_name: "Runa",
         resource_documentation: "https://docs.omni.dev/products/runa/mcp",

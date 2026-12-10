@@ -113,9 +113,12 @@ served independently, and `GET` and `DELETE` return `405`.
 - `GET /.well-known/oauth-protected-resource` (also served at
   `/.well-known/oauth-protected-resource/mcp`) returns the RFC 9728 metadata:
   resource `https://mcp.runa.omni.dev`, authorization server
-  `https://identity.omni.dev`, and scopes `openid profile email organization`.
+  `https://identity.omni.dev`, and scopes
+  `openid profile email organization offline_access` (`offline_access` gets the
+  client a refresh token, so it stays signed in past the short-lived access
+  token).
 - A request without a bearer token returns `401` with
-  `WWW-Authenticate: Bearer resource_metadata="https://mcp.runa.omni.dev/.well-known/oauth-protected-resource", scope="openid profile email organization"`.
+  `WWW-Authenticate: Bearer resource_metadata="https://mcp.runa.omni.dev/.well-known/oauth-protected-resource", scope="openid profile email organization offline_access"`.
 - A JWT must be a Gatekeeper access token (EdDSA, issuer
   `https://identity.omni.dev`) whose audience includes
   `https://mcp.runa.omni.dev`; otherwise the response is `401` with

@@ -9,6 +9,7 @@ import {
   isJwt,
   loadAuthConfig,
   organizationIdsFromClaims,
+  protectedResourceMetadata,
 } from "../src/auth.ts";
 
 import type { CryptoKey } from "jose";
@@ -85,7 +86,7 @@ describe("isJwt", () => {
 describe("bearerChallenge", () => {
   test("points at the metadata and names the scopes", () => {
     expect(bearerChallenge(config)).toBe(
-      'Bearer resource_metadata="https://mcp.runa.omni.dev/.well-known/oauth-protected-resource", scope="openid profile email organization"',
+      'Bearer resource_metadata="https://mcp.runa.omni.dev/.well-known/oauth-protected-resource", scope="openid profile email organization offline_access"',
     );
   });
 
@@ -98,6 +99,22 @@ describe("bearerChallenge", () => {
     ).toStartWith(
       'Bearer error="invalid_token", error_description="bad \\"token\\""',
     );
+  });
+});
+
+describe("offline_access", () => {
+  // Gatekeeper only issues a refresh token when offline_access is granted, and
+  // clients request what the server advertises, so dropping it here signs
+  // every MCP client out when its short-lived access token expires
+  test("is advertised in the protected resource metadata", () => {
+    expect(protectedResourceMetadata(config).scopes_supported).toContain(
+      "offline_access",
+    );
+  });
+
+  test("is named in the WWW-Authenticate scope hint", () => {
+    const scope = bearerChallenge(config).match(/scope="([^"]*)"/)?.[1];
+    expect(scope?.split(" ")).toContain("offline_access");
   });
 });
 
