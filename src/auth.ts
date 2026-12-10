@@ -36,12 +36,14 @@ const DEFAULT_ISSUER = "https://identity.omni.dev";
 const DEFAULT_CLAIMS_NAMESPACE = "https://manifold.omni.dev/@omni/claims";
 
 /**
- * Scopes a client needs for basic use: identity plus the `organization` scope,
- * which puts the caller's workspace memberships on the token. `offline_access`
- * is deliberately absent, per the MCP spec: refresh tokens are the client's
- * concern, not a resource requirement
+ * Scopes advertised to clients: identity, the `organization` scope (which
+ * puts the caller's workspace memberships on the token), and `offline_access`.
+ * Gatekeeper issues short-lived access tokens and only issues a refresh token
+ * when `offline_access` is granted, so a client that requests exactly the
+ * advertised scopes would otherwise have to re-authorize every time its access
+ * token expires
  */
-const REQUIRED_SCOPES = ["openid", "profile", "email", "organization"];
+const SCOPES = ["openid", "profile", "email", "organization", "offline_access"];
 
 /** Where the setup guide lives, advertised as the resource documentation */
 export const DOCS_URL = "https://docs.omni.dev/products/runa/mcp";
@@ -90,7 +92,7 @@ const resourceMetadataUrl = (config: AuthConfig): string =>
 export const protectedResourceMetadata = (config: AuthConfig) => ({
   resource: config.resource,
   authorization_servers: [config.issuer],
-  scopes_supported: REQUIRED_SCOPES,
+  scopes_supported: SCOPES,
   bearer_methods_supported: ["header"],
   resource_name: "Runa",
   resource_documentation: DOCS_URL,
@@ -117,7 +119,7 @@ export const bearerChallenge = (
         ]
       : []),
     `resource_metadata=${quote(resourceMetadataUrl(config))}`,
-    `scope=${quote(REQUIRED_SCOPES.join(" "))}`,
+    `scope=${quote(SCOPES.join(" "))}`,
   ];
   return `Bearer ${params.join(", ")}`;
 };
