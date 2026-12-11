@@ -1,5 +1,11 @@
 # @omnidotdev/runa-mcp
 
+## 0.1.1
+
+### Patch Changes
+
+- [#11](https://github.com/omnidotdev/runa-mcp/pull/11) [`a8d2802`](https://github.com/omnidotdev/runa-mcp/commit/a8d2802d65052bda3fec7ba2a328ba17d89b61bf) Thanks [@coopbri](https://github.com/coopbri)! - MCP clients now stay signed in instead of re-authorizing every 15 minutes: the server advertises the `offline_access` scope, so clients that sign in with Omni get a refresh token.
+
 ## 0.1.0
 
 ### Minor Changes
