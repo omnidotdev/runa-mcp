@@ -212,10 +212,13 @@ const fakeApi = () => {
     authorization: string | null;
     workspace: string | null;
   }> = [];
+  // The `x-runa-mcp-key` header of every request, lookups included
+  const serviceKeys: Array<string | null> = [];
   const server = Bun.serve({
     port: 0,
     hostname: "127.0.0.1",
     fetch: async (req) => {
+      serviceKeys.push(req.headers.get("x-runa-mcp-key"));
       const body = (await req.json()) as {
         query: string;
         variables?: { organizationId?: string };
@@ -234,7 +237,12 @@ const fakeApi = () => {
       return Response.json({ data: { projects: { nodes: [] } } });
     },
   });
-  return { seen, server, env: { RUNA_API_URL: server.url.href } };
+  return {
+    seen,
+    serviceKeys,
+    server,
+    env: { RUNA_API_URL: server.url.href },
+  };
 };
 
 const callTool = (
@@ -404,6 +412,35 @@ describe("user tokens (browser sign-in)", () => {
     }
   });
 
+  test("a user token reaches the API with this server's service key", async () => {
+    const api = fakeApi();
+    try {
+      const res = await handleRequest(
+        callTool("list_projects", {}, `Bearer ${JWT}`),
+        { ...api.env, RUNA_MCP_SERVICE_KEY: " mcp-key " },
+        { verifyToken: verifierFor({ sub: "u", organizationIds: [WS_A] }) },
+      );
+      expect((await toolText(res)).isError).toBe(false);
+      expect(api.serviceKeys).toEqual(["mcp-key"]);
+    } finally {
+      api.server.stop(true);
+    }
+  });
+
+  test("without a configured key a user token is forwarded without one", async () => {
+    const api = fakeApi();
+    try {
+      await handleRequest(
+        callTool("list_projects", {}, `Bearer ${JWT}`),
+        api.env,
+        { verifyToken: verifierFor({ sub: "u", organizationIds: [WS_A] }) },
+      );
+      expect(api.serviceKeys).toEqual([null]);
+    } finally {
+      api.server.stop(true);
+    }
+  });
+
   test("list_workspaces returns the caller's workspaces", async () => {
     const res = await handleRequest(
       callTool("list_workspaces", {}, `Bearer ${JWT}`),
@@ -429,7 +466,7 @@ describe("API tokens", () => {
     try {
       const res = await handleRequest(
         callTool("list_projects", { workspace: "other" }, `Bearer ${token}`),
-        api.env,
+        { ...api.env, RUNA_MCP_SERVICE_KEY: "mcp-key" },
         {
           verifyToken: async () => {
             throw new Error("an API token must never reach the JWT verifier");
@@ -441,6 +478,8 @@ describe("API tokens", () => {
       expect(api.seen).toEqual([
         { authorization: `Bearer ${token}`, workspace: WS_A },
       ]);
+      // An API token never carries the key: runa-api checks it on its own
+      expect(api.serviceKeys.every((key) => key === null)).toBe(true);
     } finally {
       api.server.stop(true);
     }
