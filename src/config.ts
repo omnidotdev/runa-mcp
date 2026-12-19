@@ -25,6 +25,12 @@ export interface RunaConfig {
    * tokens, which are bound to one workspace when created
    */
   workspaceId?: string | null;
+  /**
+   * The hosted server's service key, sent as `x-runa-mcp-key` alongside a
+   * user access token so runa-api accepts this server's token audience. Unset
+   * for API tokens and the stdio server
+   */
+  serviceKey?: string | null;
 }
 
 /**

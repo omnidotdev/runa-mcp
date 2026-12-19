@@ -122,8 +122,10 @@ served independently, and `GET` and `DELETE` return `405`.
 - A JWT must be a Gatekeeper access token (EdDSA, issuer
   `https://identity.omni.dev`) whose audience includes
   `https://mcp.runa.omni.dev`; otherwise the response is `401` with
-  `error="invalid_token"`. Any other bearer is treated as a Runa API token and
-  forwarded for the Runa API to validate.
+  `error="invalid_token"`. A valid one is forwarded to the Runa API with this
+  server's service key, the only way the API accepts that audience. Any other
+  bearer is treated as a Runa API token and forwarded for the Runa API to
+  validate.
 - Tokens are never logged.
 
 ### Self-hosting the HTTP server
@@ -144,6 +146,7 @@ docker run -p 3000:3000 runa-mcp
 | `AUTH_JWKS_URL` | `<AUTH_ISSUER>/jwks` | Key set user tokens are verified against |
 | `AUTH_USERINFO_URL` | `<AUTH_ISSUER>/oauth2/userinfo` | Where `list_workspaces` reads workspace names and slugs |
 | `GATEKEEPER_CLAIMS_NAMESPACE` | `https://manifold.omni.dev/@omni/claims` | Namespace of the `organizations` claim |
+| `RUNA_MCP_SERVICE_KEY` | unset | Sent to the Runa API as `x-runa-mcp-key` with each browser sign-in's token. The Runa API accepts this server's token audience only on requests that carry it, so it must match the API's `RUNA_MCP_SERVICE_KEY` |
 
 `GET /health` returns `200 ok` for liveness and readiness probes.
 `RUNA_API_TOKEN` is ignored in this mode; the token always comes from the

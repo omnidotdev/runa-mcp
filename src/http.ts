@@ -39,6 +39,11 @@ import type { ClientProvider, WorkspaceDirectory } from "./workspaces.ts";
  *   - PORT            listen port (default 3000)
  *   - HOST            listen address (default 0.0.0.0)
  *   - RUNA_API_URL    Runa API base URL (defaults to the public endpoint)
+ *   - RUNA_MCP_SERVICE_KEY  key sent to runa-api as `x-runa-mcp-key` with a
+ *                     forwarded user token. runa-api accepts this server's
+ *                     token audience only on requests that carry it, so a
+ *                     sign-in made for this server cannot call the API
+ *                     directly. Must match runa-api's RUNA_MCP_SERVICE_KEY
  *   - plus the authorization settings documented in auth.ts
  */
 
@@ -145,7 +150,13 @@ const authenticate = async (
         token,
         claimsNamespace: config.claimsNamespace,
       });
-    return userClients({ apiUrl, token, claims, directory });
+    return userClients({
+      apiUrl,
+      token,
+      claims,
+      directory,
+      serviceKey: env.RUNA_MCP_SERVICE_KEY?.trim() || null,
+    });
   } catch (error) {
     if (error instanceof InvalidTokenError) {
       return unauthorized(
@@ -269,6 +280,12 @@ if (import.meta.main) {
     idleTimeout: 60,
     fetch: (req) => handleRequest(req),
   });
+
+  if (!process.env.RUNA_MCP_SERVICE_KEY?.trim()) {
+    console.warn(
+      "RUNA_MCP_SERVICE_KEY not set, runa-api refuses browser sign-ins once it enforces token audiences",
+    );
+  }
 
   // Log readiness to stderr, matching the stdio entry
   console.error(

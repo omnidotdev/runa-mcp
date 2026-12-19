@@ -41,7 +41,12 @@ export class RunaClient {
     this.config = config;
     this.gql = new GraphQLClient(`${config.apiUrl}/graphql`, {
       headers: config.apiToken
-        ? { authorization: `Bearer ${config.apiToken}` }
+        ? {
+            authorization: `Bearer ${config.apiToken}`,
+            ...(config.serviceKey
+              ? { "x-runa-mcp-key": config.serviceKey }
+              : {}),
+          }
         : {},
     });
   }

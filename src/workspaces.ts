@@ -130,6 +130,8 @@ export const userClients = (options: {
   token: string;
   claims: UserClaims;
   directory: WorkspaceDirectory;
+  /** This server's key for runa-api (see `RunaConfig.serviceKey`) */
+  serviceKey?: string | null;
 }): ClientProvider => {
   const memberIds = options.claims.organizationIds;
 
@@ -174,6 +176,7 @@ export const userClients = (options: {
         apiUrl: options.apiUrl,
         apiToken: options.token,
         workspaceId: await resolve(workspace),
+        serviceKey: options.serviceKey,
       }),
     listWorkspaces: async () => {
       const list = await workspaces();

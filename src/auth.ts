@@ -13,7 +13,8 @@ import type { JWTPayload, JWTVerifyGetKey } from "jose";
  *   - a Gatekeeper JWT access token from a browser sign-in: verified here
  *     (EdDSA signature via JWKS, issuer, expiry, and an audience that must
  *     include this server's resource identifier), then forwarded to
- *     runa-api, which accepts the same audience
+ *     runa-api with this server's service key (RUNA_MCP_SERVICE_KEY), the
+ *     only way runa-api accepts this audience
  *
  * Environment (all optional, production defaults shown):
  *
