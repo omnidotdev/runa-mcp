@@ -1,5 +1,11 @@
 # @omnidotdev/runa-mcp
 
+## 0.1.2
+
+### Patch Changes
+
+- [#14](https://github.com/omnidotdev/runa-mcp/pull/14) [`7996dee`](https://github.com/omnidotdev/runa-mcp/commit/7996dee2dd707a4f7a3fd0e43fb873be90dcd6e0) Thanks [@coopbri](https://github.com/coopbri)! - The hosted server now identifies itself to the Runa API when it forwards a browser sign-in, so those sign-ins keep working once the API refuses them anywhere else.
+
 ## 0.1.1
 
 ### Patch Changes
